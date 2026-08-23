@@ -47,14 +47,18 @@ func TestProjectDetectionGitCommandsUsePlatformHelper(t *testing.T) {
 				if !ok {
 					return true
 				}
-				identifier, ok := call.Fun.(*ast.Ident)
-				if ok && identifier.Name == "newProjectCommandContext" {
+				selector, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok {
+					return true
+				}
+				packageName, packageOK := selector.X.(*ast.Ident)
+				if packageOK && packageName.Name == "proc" && selector.Sel.Name == "NewCommandContext" {
 					helperCalls++
 				}
 				return true
 			})
 			if helperCalls != 1 {
-				t.Fatalf("%s uses newProjectCommandContext %d times; want 1", tt.name, helperCalls)
+				t.Fatalf("%s uses proc.NewCommandContext %d times; want 1", tt.name, helperCalls)
 			}
 		})
 	}
